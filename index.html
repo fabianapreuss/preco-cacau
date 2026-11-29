@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Preço do Cacau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calma, prática, para consulta rápida no celular do pai
+   IDEA: o papelzinho de anotação "Preço Cacau" — Bolsa, 80%, 70%, hora
+   PICTURE: o gráfico do histórico, filtrável por variável e período
+   COLOUR and TYPE: casca de cacau marrom + amarelo do fruto; Kalam no papel, Figtree nos números
+   LAYOUT: calculadora à esquerda, gráfico com filtros à direita, tabela abaixo */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4ece2,#160d08);--ink:light-dark(#2a170d,#f3e7da);--mut:light-dark(#7a5f4d,#b9a08c);
+--band:light-dark(#4a2717,#2a160d);--bandink:#f7ead9;--pod:#e39a2d;--paper:light-dark(#ffffff,#fffdf8);--pen:#1f3fa0;
+--line:light-dark(#dccbb8,#3d2a1f);--card:light-dark(#fffaf3,#21140d);--neg:light-dark(#b3321f,#ff8a73);--pos:light-dark(#2d7a3a,#7fd08b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.band{background:var(--band);color:var(--bandink);padding-bottom:clamp(90px,12vw,140px)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:800}
+header p{margin:0;color:#d9c3ad;max-width:60ch}
+.top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);margin-top:calc(-1*clamp(80px,11vw,124px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+.card h3{margin:0 0 4px;font-size:21px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 14px}
+label{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
+.inrow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+input{font:inherit;font-size:22px;font-weight:700;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 140px;min-height:52px;font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--pod);outline-offset:2px}
+.unit{align-self:center;color:var(--mut);font-size:15px;white-space:nowrap}
+a.go{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;background:var(--band);color:var(--bandink);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+button{font:inherit;font-weight:700;min-height:48px;padding:0 18px;border-radius:12px;border:0;cursor:pointer}
+.primary{background:var(--pod);color:#2a170d;font-size:18px;width:100%;margin-top:20px;min-height:56px}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.small{min-height:44px;font-size:15px}
+.pcts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pcts input{font-size:18px;min-height:48px}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.toast{color:var(--pos);font-weight:700;min-height:1.6em;margin:8px 0 0}
+h2.sec{font-size:clamp(24px,3vw,32px);margin:0 0 4px}
+.fig{position:relative;min-height:280px;margin:16px 0 8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:14px;color:var(--mut);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+td.x{width:1%}
+.del{background:transparent;color:var(--neg);min-height:40px;padding:0 10px;font-size:14px}
+.empty{color:var(--mut);padding:18px 0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+.dup{border:2px solid var(--pod);border-radius:12px;padding:14px;margin-top:16px;background:var(--bg)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.cb{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;font-variant-numeric:tabular-nums}
+.cb.new{border-color:var(--pod)}.ct{display:block;font-weight:800;margin-bottom:4px}
+.dup .acts button{flex:1 1 150px;margin:0;width:auto}
+@media(max-width:600px){.cmp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px}
+.res div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.res span{display:block;font-size:14px;color:var(--mut);font-weight:700}
+.res b{font-size:clamp(22px,3vw,28px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.seg button{min-height:44px;padding:0 14px;font-size:15px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--band);color:var(--bandink);border-color:var(--band)}
+.chk{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}
+.chk label{display:flex;align-items:center;gap:8px;margin:0;font-weight:500;font-size:15px;min-height:40px;cursor:pointer}
+.chk input{min-height:0;width:20px;height:20px;flex:none;accent-color:var(--pod)}
+.chartcard .fig{min-height:300px;margin:6px 0 0}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.res b{transition:color .3s}.res b.flash{color:var(--pod)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Preço do cacau</h1>
+<p>Veja o cacau em Nova York e o dólar no Investing, digite os dois aqui e o preço da Bolsa em R$/kg sai na hora, já com 80% e 70%.</p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<div class="top">
+ <form class="card" id="f" autocomplete="off">
+  <h3>Cotação de agora</h3>
+  <p class="hint">Valores em reais por quilo. A conta é NY (US$/tonelada) × dólar ÷ 1000.</p>
+  <label for="dt">Data da cotação</label>
+  <div class="inrow"><input id="dt" type="date" aria-label="Data da cotação"></div>
+  <label for="ny">Cacau Nova York</label>
+  <div class="inrow"><input id="ny" inputmode="decimal" placeholder="5.421"><span class="unit">US$/t</span>
+   <a class="go" href="https://br.investing.com/commodities/us-cocoa" target="_blank" rel="noopener">Ver no Investing ↗</a></div>
+  <label for="fx">Dólar</label>
+  <div class="inrow"><input id="fx" inputmode="decimal" placeholder="5,68"><span class="unit">R$</span>
+   <a class="go" href="https://br.investing.com/currencies/usd-brl" target="_blank" rel="noopener">Ver no Investing ↗</a></div>
+  <label id="tpl">Tipo da cotação</label>
+  <div class="seg" id="tp" role="group" aria-labelledby="tpl" style="margin-top:0">
+   <button type="button" data-t="parcial" aria-pressed="false">Parcial</button><button type="button" data-t="fechamento" aria-pressed="false">Fechamento</button>
+  </div>
+  <div class="res" aria-live="polite">
+   <div><span>Bolsa</span><b id="vB">--</b></div>
+   <div><span id="kA">80%</span><b id="vA">--</b></div>
+   <div><span id="kC">70%</span><b id="vC">--</b></div>
+  </div>
+  <p class="hint" id="pArroba" style="margin:6px 0 0"></p>
+  <div class="dup" id="dup" hidden role="alert">
+   <b>Já existe uma cotação deste dia. Quer substituir?</b>
+   <div class="cmp" id="cmp"></div>
+   <div class="acts"><button type="button" class="primary" id="dupYes">Substituir pelo digitado</button><button type="button" class="ghost" id="dupBoth" hidden>Manter os dois</button><button type="button" class="ghost" id="dupNo">Cancelar</button></div>
+  </div>
+  <button type="submit" class="primary">Anotar no histórico</button>
+  <p class="toast" id="toast" role="status"></p>
+  <details id="cfg">
+   <summary>Ajustes da conta</summary>
+   <label for="adj">Ajuste sobre a Bolsa (%)</label>
+   <div class="inrow"><input id="adj" inputmode="decimal" value="0"><span class="unit">%</span></div>
+   <p class="hint" style="margin-top:6px">Se a Bolsa que você usa costuma dar um pouco diferente, informe aqui o valor certo de um dia e eu calculo o ajuste:</p>
+   <div class="inrow"><input id="ref" inputmode="decimal" placeholder="Bolsa certa, ex.: 31,77"><button type="button" class="ghost small" id="cal">Calcular ajuste</button></div>
+   <label>Percentuais</label>
+   <div class="pcts"><input id="p1" inputmode="decimal" value="80" aria-label="Primeiro percentual"><input id="p2" inputmode="decimal" value="70" aria-label="Segundo percentual"><span class="unit">% da Bolsa</span></div>
+  </details>
+ </form>
+ <div class="card chartcard">
+  <h3>Gráfico</h3>
+  <div class="seg" id="fMet" role="group" aria-label="O que mostrar">
+   <button type="button" data-m="b" aria-pressed="true">Bolsa</button><button type="button" data-m="a" aria-pressed="false">80%</button><button type="button" data-m="c" aria-pressed="false">70%</button><button type="button" data-m="ny" aria-pressed="false">Cacau NY</button><button type="button" data-m="fx" aria-pressed="false">Dólar</button>
+  </div>
+  <div class="seg" id="fPer" role="group" aria-label="Período">
+   <button type="button" data-p="7" aria-pressed="false">7 dias</button><button type="button" data-p="30" aria-pressed="false">30 dias</button><button type="button" data-p="0" aria-pressed="true">Tudo</button>
+  </div>
+  <div class="chk" id="fSrc">
+   <label><input type="checkbox" value="fechamento" checked> Fechamentos</label>
+   <label><input type="checkbox" value="parcial" checked> Parciais</label>
+  </div>
+  <p class="hint" id="chSum" style="margin:8px 0 0"></p>
+  <div class="fig"><svg id="ch" role="img" aria-label="Gráfico do histórico"></svg></div>
+ </div>
+</div>
+
+<section style="margin-top:clamp(36px,5vw,64px)">
+ <h2 class="sec">Histórico</h2>
+ <p class="hint" id="sum">Carregando o histórico compartilhado…</p>
+ <div id="tbl"></div>
+ <div class="acts">
+  <button class="ghost small" id="cp" type="button">Copiar último para o WhatsApp</button>
+ </div>
+ <p class="note">O histórico já vem com os fechamentos de 17 a 25/11/2026 (cacau NY e dólar do Investing, Bolsa = NY × dólar ÷ 1000). Os valores iniciais da calculadora são o último fechamento de NY (US$ 5.434/t, 25/11) e o dólar de 26/11 (R$ 5,6838). O histórico é compartilhado: quem anotar ou apagar uma cotação muda para todos que abrirem a página.</p>
+</section>
+</div></main>
+
+<script>{
+const KEY='cacau-hist-v2',CFG='cacau-cfg-v1';
+const $=id=>document.getElementById(id);
+const num=s=>{s=String(s||'').trim().replace(/\s/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)};
+const br=(v,d=2)=>isFinite(v)?v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}):'--';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let hist=[],db=null,col=null,loaded=false;
+const cfg=Object.assign({ny:'5.434',fx:'5,6838',adj:'0',p1:'80',p2:'70'},load(CFG,{}));
+for(const k of ['ny','fx','adj','p1','p2'])$(k).value=cfg[k];
+const isoDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+$('dt').value=isoDay(new Date());
+function stamp(){
+ const v=$('dt').value,now=new Date();
+ if(!v||v===isoDay(now))return now.getTime();
+ const[y,m,d]=v.split('-').map(Number);
+ return new Date(y,m-1,d,15,30).getTime();
+}
+
+function calc(){
+ const ny=num($('ny').value),fx=num($('fx').value),adj=num($('adj').value)||0,p1=num($('p1').value),p2=num($('p2').value);
+ const b=ny*fx/1000*(1+adj/100);
+ return{ny,fx,adj,p1,p2,b,a:b*p1/100,c:b*p2/100};
+}
+function paint(){
+ const r=calc(),now=new Date();
+ $('kA').textContent=(isFinite(r.p1)?br(r.p1,0):'--')+'%';$('kC').textContent=(isFinite(r.p2)?br(r.p2,0):'--')+'%';
+ for(const[id,v]of[['vB',r.b],['vA',r.a],['vC',r.c]]){const el=$(id);el.textContent=isFinite(v)&&v>0?br(v):'--';}
+ $('pArroba').textContent=isFinite(r.b)&&r.b>0?`Bolsa por arroba (15 kg): R$ ${br(r.b*15)}`:'';
+ save(CFG,{ny:$('ny').value,fx:$('fx').value,adj:$('adj').value,p1:$('p1').value,p2:$('p2').value});
+}
+for(const k of ['ny','fx','adj','p1','p2'])$(k).addEventListener('input',paint);
+for(const k of ['p1','p2'])$(k).addEventListener('input',()=>{syncF();draw()});
+
+$('cal').addEventListener('click',()=>{
+ const ref=num($('ref').value),ny=num($('ny').value),fx=num($('fx').value);
+ if(!(ref>0&&ny>0&&fx>0)){$('toast').textContent='Preencha NY, dólar e a Bolsa certa.';return}
+ $('adj').value=br((ref/(ny*fx/1000)-1)*100,2);paint();
+ $('toast').textContent='Ajuste calculado: '+$('adj').value+'%';
+});
+
+let T='',pend=null;
+const TL={parcial:'parcial',fechamento:'fechamento'};
+function flash(){for(const id of['vB','vA','vC']){const el=$(id);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),600)}}
+function hideDup(){pend=null;$('dup').hidden=true}
+function box(title,h,isNew){
+ return `<div class="cb${isNew?' new':''}"><span class="ct">${esc(title)}</span><div>${esc(fmtT(h.t))} · ${esc(TL[h.src||'parcial'])}</div><div>NY: ${esc(br(h.ny,0))} US$/t</div><div>Dólar: R$ ${esc(br(h.fx,4))}</div><div><b>Bolsa: R$ ${esc(br(h.b))}/kg</b></div><div>${esc(br(h.p1,0))}%: R$ ${esc(br(h.a))}</div><div>${esc(br(h.p2,0))}%: R$ ${esc(br(h.c))}</div></div>`;
+}
+function showDup(entry,dups){
+ pend={entry,dups};
+ $('cmp').innerHTML=box('Digitado agora',entry,true)+box('Salvo no histórico',dups[0],false);
+ $('dupBoth').hidden=entry.src!=='parcial';
+ $('dup').hidden=false;$('dup').scrollIntoView({block:'nearest'});
+ $('toast').textContent='';
+}
+async function saveNew(entry){
+ try{await col.add(entry)}catch(err){$('toast').textContent=errMsg(err);return}
+ $('toast').textContent='Anotado ('+TL[entry.src]+') em '+fmtT(entry.t);flash();
+}
+$('f').addEventListener('submit',async e=>{
+ e.preventDefault();const r=calc();
+ if(!(r.b>0)){$('toast').textContent='Digite o preço de NY e o dólar.';return}
+ if(!T){$('toast').textContent='Escolha se a cotação é parcial ou de fechamento.';return}
+ if(!col){$('toast').textContent='Histórico compartilhado indisponível. Recarregue a página.';return}
+ const t=stamp(),entry={t,ny:r.ny,fx:r.fx,b:r.b,a:r.a,c:r.c,p1:r.p1,p2:r.p2,src:T};
+ const dups=hist.filter(h=>dayKey(h.t)===dayKey(t)&&(h.src||'parcial')===T).sort((x,y)=>y.t-x.t);
+ if(dups.length){showDup(entry,dups);return}
+ hideDup();await saveNew(entry);
+});
+$('dupYes').addEventListener('click',async()=>{
+ if(!pend||!col)return;const{entry,dups}=pend;hideDup();
+ try{await col.doc(dups[0].id).set(entry);for(const d of dups.slice(1))await col.doc(d.id).delete()}catch(err){$('toast').textContent=errMsg(err);return}
+ $('toast').textContent='Cotação do dia substituída ('+TL[entry.src]+').';flash();
+});
+$('dupBoth').addEventListener('click',async()=>{if(!pend)return;const{entry}=pend;hideDup();await saveNew(entry)});
+$('dupNo').addEventListener('click',()=>{hideDup();$('toast').textContent='Nada foi alterado.'});
+$('tp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;T=b.dataset.t;for(const x of document.querySelectorAll('#tp button'))x.setAttribute('aria-pressed',x===b);hideDup()});
+for(const k of['ny','fx','dt'])$(k).addEventListener('input',hideDup);
+
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+function withWeekends(list,all){
+ const have=new Set((all||list).map(h=>dayKey(h.t))),out=[...list],now=Date.now();
+ const fri={};for(const h of list){if(h.rep||(h.src||'parcial')!=='fechamento')continue;const d=new Date(h.t);if(d.getDay()===5){const k=dayKey(h.t);if(!fri[k]||h.t>fri[k].t)fri[k]=h}}
+ for(const h of Object.values(fri))for(const add of [1,2]){const d=new Date(h.t);d.setDate(d.getDate()+add);const t=d.getTime();
+  if(t<=now&&!have.has(dayKey(t)))out.push({...h,t,rep:true,src:'fechamento'})}
+ return out;
+}
+const fmtT=t=>{const d=new Date(t);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+function render(){
+ const rows=withWeekends(hist.map(h=>({...h,i:h.id}))).sort((x,y)=>y.t-x.t);
+ if(!loaded){$('tbl').innerHTML='<p class="empty">Carregando histórico…</p>'}
+ else if(!rows.length){$('tbl').innerHTML='<p class="empty">Nada anotado ainda.</p>';$('sum').textContent='Cada cotação anotada fica guardada aqui e aparece para todos que abrirem esta página.'}
+ else{
+  $('tbl').innerHTML='<table class="stack"><thead><tr><th>Data e hora</th><th>NY US$/t</th><th>Dólar</th><th>Bolsa R$/kg</th><th>%1</th><th>%2</th><th></th></tr></thead><tbody>'+
+  rows.map(h=>`<tr${h.rep?' style="opacity:.7"':''}><td>${esc(h.rep?new Date(h.t).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}):fmtT(h.t))}${h.rep?' <span style="color:var(--mut)">(fim de semana, repete sexta)</span>':h.src?' <span style="color:var(--mut)">('+esc(h.src)+')</span>':''}</td><td>${h.ny?esc(br(h.ny,0)):''}</td><td>${h.fx?esc(br(h.fx,4)):''}</td><td><b>${esc(br(h.b))}</b></td><td>${esc(br(h.a))} <span style="color:var(--mut)">(${esc(br(h.p1,0))}%)</span></td><td>${esc(br(h.c))} <span style="color:var(--mut)">(${esc(br(h.p2,0))}%)</span></td><td class="x">${h.rep?'':`<button class="del" data-i="${esc(h.i)}" type="button" aria-label="Apagar anotação">Apagar</button>`}</td></tr>`).join('')+'</tbody></table>';
+  const real=rows.filter(r=>!r.rep),last=real[0],prev=real[1];
+  let s=`Última anotação: R$ ${br(last.b)}/kg em ${fmtT(last.t)}.`;
+  if(prev){const d=(last.b/prev.b-1)*100;s+=` ${d>=0?'Subiu':'Caiu'} ${br(Math.abs(d),1)}% desde a anterior.`}
+  $('sum').textContent=s;
+ }
+ draw();
+}
+let lastDel=null;
+$('tbl').addEventListener('click',async e=>{
+ const b=e.target.closest('.del');if(!b||!col)return;
+ const id=b.dataset.i,item=hist.find(h=>h.id===id);if(!item)return;
+ const body={...item};delete body.id;lastDel={id,body};
+ const t=$('toast');
+ try{await col.doc(id).delete()}catch(err){t.textContent=errMsg(err);return}
+ t.textContent='Anotação apagada. ';
+ const u=document.createElement('button');u.type='button';u.className='ghost small';u.textContent='Desfazer';
+ u.onclick=async()=>{if(!lastDel)return;const d=lastDel;lastDel=null;try{await col.doc(d.id).set(d.body);t.textContent='Recuperada.'}catch(err){t.textContent=errMsg(err)}};t.appendChild(u);
+});
+
+const s=$('ch');
+const MET={b:{n:'Bolsa',u:'R$/kg',d:2,pre:'R$ '},a:{n:'80%',u:'R$/kg',d:2,pre:'R$ '},c:{n:'70%',u:'R$/kg',d:2,pre:'R$ '},ny:{n:'Cacau NY',u:'US$/t',d:0,pre:'US$ '},fx:{n:'Dólar',u:'R$',d:4,pre:'R$ '}};
+const F=Object.assign({m:'b',p:0,src:['fechamento','parcial']},load('cacau-filt-v1',{}));F.src=[...new Set(F.src.filter(x=>x!=='papel').map(x=>x===''?'parcial':x))];
+function syncF(){
+ for(const b of document.querySelectorAll('#fMet button'))b.setAttribute('aria-pressed',b.dataset.m===F.m);
+ for(const b of document.querySelectorAll('#fPer button'))b.setAttribute('aria-pressed',+b.dataset.p===F.p);
+ for(const c of document.querySelectorAll('#fSrc input'))c.checked=F.src.includes(c.value);
+ const p1=num($('p1').value),p2=num($('p2').value);
+ document.querySelector('#fMet [data-m=a]').textContent=(isFinite(p1)?br(p1,0):'--')+'%';
+ document.querySelector('#fMet [data-m=c]').textContent=(isFinite(p2)?br(p2,0):'--')+'%';
+ save('cacau-filt-v1',F);
+}
+$('fMet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F.m=b.dataset.m;syncF();draw()});
+$('fPer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F.p=+b.dataset.p;syncF();draw()});
+$('fSrc').addEventListener('change',()=>{F.src=[...document.querySelectorAll('#fSrc input:checked')].map(c=>c.value);syncF();draw()});
+function draw(){
+ const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const M=MET[F.m],now=Date.now(),cut=F.p?now-F.p*864e5:-Infinity;
+ const pts=withWeekends(hist.filter(h=>F.src.includes(h.src||'parcial')&&isFinite(h[F.m])&&h[F.m]>0),hist).filter(h=>h.t>=cut).sort((a,b)=>a.t-b.t);
+ const css=getComputedStyle(document.documentElement),mut=css.getPropertyValue('--mut'),line=css.getPropertyValue('--line'),pod='#e39a2d',ink=css.getPropertyValue('--ink');
+ if(pts.length){const f=pts[0][F.m],l=pts[pts.length-1][F.m],dv=(l/f-1)*100;
+  $('chSum').textContent=`${M.n} (${M.u}): ${M.pre}${br(l,M.d)} no último registro`+(pts.length>1?`, ${dv>=0?'+':'−'}${br(Math.abs(dv),1)}% no período · mín. ${br(Math.min(...pts.map(p=>p[F.m])),M.d)} · máx. ${br(Math.max(...pts.map(p=>p[F.m])),M.d)}`:'')}
+ else $('chSum').textContent='';
+ if(pts.length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="${mut}" font-size="15">Poucos dados para esse filtro.</text>`;return}
+ const small=W<520,L=small?44:54,R=small?14:20,T=28,B=small?28:34;
+ const ys=pts.map(p=>p[F.m]),mn=Math.min(...ys),mx=Math.max(...ys),rng=mx-mn||mx*.02,pad=rng*.15,y0=mn-pad,y1=mx+pad;
+ const t0=pts[0].t,t1=pts[pts.length-1].t;
+ const X=t=>L+(W-L-R)*(t1===t0?.5:(t-t0)/(t1-t0)),Y=v=>T+(H-T-B)*(1-(v-y0)/(y1-y0));
+ const td=F.m==='ny'?0:F.m==='fx'?2:1;
+ let g='';const n=small?3:5;
+ for(let k=0;k<=n;k++){const v=y0+(y1-y0)*k/n,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${line}"/><text x="${L-6}" y="${y+4}" text-anchor="end" fill="${mut}" font-size="12">${br(v,td)}</text>`}
+ const d=pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p[F.m]).toFixed(1)).join('');
+ const area=d+`L${X(t1)} ${H-B}L${X(t0)} ${H-B}Z`;
+ const vd=F.m==='ny'?0:F.m==='fx'?3:2,fs=small?10:12,gap=(W-L-R)/Math.max(pts.length-1,1),minW=small?27:50,step=Math.max(1,Math.ceil(minW/gap));
+ const show=pts.map(()=>false);{let lx=Infinity;for(let i=pts.length-1;i>=0;i--){const x=X(pts[i].t);if(lx-x>=minW||i===pts.length-1){show[i]=true;lx=x}}}
+ const anchor=i=>i===0?'start':i===pts.length-1?'end':'middle';
+ const lab=pts.map((p,i)=>show[i]?`<text x="${X(p.t)}" y="${H-8}" text-anchor="${anchor(i)}" fill="${mut}" font-size="${fs}">${esc(small&&i>0&&i<pts.length-1?new Date(p.t).toLocaleDateString('pt-BR',{day:'2-digit'}):new Date(p.t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}))}</text>`:'').join('');
+ const vals=pts.map((p,i)=>{if(!show[i])return'';const v=p[F.m],y=Y(v),prev=pts[i-1]?.[F.m],next=pts[i+1]?.[F.m];
+  const peak=(prev===undefined||v>=prev)&&(next===undefined||v>=next),below=!peak&&((prev!==undefined&&v<prev)&&(next===undefined||v<=next))&&y<H-B-22;
+  const ty=below?y+20:Math.max(y-10,12);
+  return `<text x="${X(p.t)}" y="${ty}" text-anchor="${anchor(i)}" fill="${ink}" font-size="${fs+1}" font-weight="${i===pts.length-1?800:600}" paint-order="stroke" stroke="${css.getPropertyValue('--card')}" stroke-width="4">${esc(br(v,vd))}</text>`}).join('');
+ const dots=pts.map(p=>`<circle cx="${X(p.t)}" cy="${Y(p[F.m])}" r="4" fill="${p.rep?css.getPropertyValue('--card'):pod}" stroke="${pod}" stroke-width="${p.rep?2:0}"><title>${esc(fmtT(p.t))}${p.rep?' (repete sexta)':p.src?' ('+esc(p.src)+')':''}: ${esc(M.pre+br(p[F.m],M.d))}</title></circle>`).join('');
+ const lp=pts[pts.length-1],lx=X(lp.t),ly=Y(lp[F.m]);
+ s.innerHTML=g+`<path d="${area}" fill="${pod}" opacity=".14"/><path d="${d}" fill="none" stroke="${pod}" stroke-width="3" stroke-linejoin="round"/>`+dots+lab+vals;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+$('cp').addEventListener('click',async()=>{
+ const last=[...hist].sort((a,b)=>b.t-a.t)[0];if(!last)return;const d=new Date(last.t);
+ const txt=`Preço Cacau ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}\nBolsa ${br(last.b)}\n${br(last.p1,0)}% ${br(last.a)}\n${br(last.p2,0)}% ${br(last.c)}\n${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
+ try{await navigator.clipboard.writeText(txt);$('toast').textContent='Copiado! É só colar no WhatsApp.'}catch(e){$('toast').textContent=txt}
+});
+function errMsg(e){return e&&e.code==='auth'?'Código de acesso incorreto.':'Não foi possível salvar agora. Tente de novo.'}
+const API='/api/hist';
+const getKey=()=>{try{return localStorage.getItem('cacau-key')||''}catch(e){return ''}};
+async function send(op,id,body,retry){
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-key':getKey()},body:JSON.stringify({op,id,body})});
+ if(r.status===401){
+  if(!retry){const k=window.prompt('Digite o código de acesso para alterar o histórico:');if(k){try{localStorage.setItem('cacau-key',k.trim())}catch(e){}return send(op,id,body,true)}}
+  throw{code:'auth'};
+ }
+ if(!r.ok)throw new Error('save');
+}
+let lastJ='';
+async function refresh(){
+ try{
+  const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw new Error('get');
+  const txt=await r.text();if(loaded&&txt===lastJ)return;
+  lastJ=txt;const j=JSON.parse(txt);
+  hist=j.items.map(it=>({...it.body,id:it.id}));loaded=true;render();
+ }catch(err){if(!loaded)$('sum').textContent='Não foi possível carregar o histórico compartilhado.'}
+}
+col={
+ async add(body){await send('PUT','u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),body);await refresh()},
+ doc(id){return{async set(body){await send('PUT',id,body);await refresh()},async delete(){await send('DELETE',id);await refresh()}}}
+};
+refresh();setInterval(refresh,15000);
+syncF();paint();render();setInterval(paint,30000);
+}</script>
+</body>
+</html>
